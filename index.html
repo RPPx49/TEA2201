@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บันทึกการฝึกประสบการณ์สอน</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Kanit', sans-serif;
+    }
+    
+    .slide-container {
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    
+    .slide-container::-webkit-scrollbar {
+      display: none;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    
+    .card-hover {
+      transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><!-- Header -->
+   <header class="sticky top-0 z-50 backdrop-blur-md bg-white/90 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+     <h1 id="main-title" class="text-2xl md:text-3xl font-bold text-center bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">บันทึกการฝึกประสบการณ์สอน</h1><!-- Course Tabs -->
+     <div class="flex justify-center mt-4 gap-2 md:gap-4"><button onclick="switchCourse('TEA2201')" id="tab-TEA2201" class="tab-btn px-4 md:px-8 py-3 rounded-full font-medium transition-all duration-300 bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg"> TEA2201 </button> <button onclick="switchCourse('TEA3201')" id="tab-TEA3201" class="tab-btn px-4 md:px-8 py-3 rounded-full font-medium transition-all duration-300 bg-white text-gray-600 hover:bg-gray-100"> TEA3201 </button>
+     </div>
+    </div>
+   </header><!-- Course Info Banner -->
+   <div class="max-w-6xl mx-auto px-4 py-6">
+    <div id="course-info" class="bg-white/95 backdrop-blur rounded-2xl p-6 shadow-xl fade-in">
+     <h2 id="course-title" class="text-xl md:text-2xl font-semibold text-purple-700 mb-2">การฝึกประสบการณ์วิชาชีพครู 1</h2>
+     <p class="text-gray-600 mb-4">รายวิชา <span id="course-code" class="font-medium text-indigo-600">TEA2201</span></p>
+     <div class="mt-4 pt-4 border-t border-purple-100">
+      <div class="grid md:grid-cols-3 gap-3 text-sm">
+       <div class="flex items-center gap-2"><span class="text-purple-600">👤</span> <span class="text-gray-700">นายระพีพัฒน์ แดนดงเมือง</span>
+       </div>
+       <div class="flex items-center gap-2"><span class="text-purple-600">🎓</span> <span class="text-gray-700">รหัส 67414401017</span>
+       </div>
+       <div class="flex items-center gap-2"><span class="text-purple-600">💻</span> <span class="text-gray-700">สาขาคอมพิวเตอร์ศึกษา</span>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Image Slider Section -->
+   <section class="max-w-6xl mx-auto px-4 pb-6">
+    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden">
+     <div class="p-4 border-b border-gray-100 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-800">📸 ภาพกิจกรรม</h3>
+      <div class="flex gap-2"><button onclick="slideLeft()" class="p-2 rounded-full bg-purple-100 text-purple-600 hover:bg-purple-200 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg></button> <button onclick="slideRight()" class="p-2 rounded-full bg-purple-100 text-purple-600 hover:bg-purple-200 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg></button>
+      </div>
+     </div>
+     <div id="slider-container" class="slide-container flex overflow-x-auto gap-4 p-6">
+      <div id="empty-state" class="w-full flex flex-col items-center justify-center py-12 text-gray-400">
+       <svg class="w-16 h-16 mb-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+       </svg>
+       <p class="text-lg">ยังไม่มีภาพในรายวิชานี้</p>
+       <p class="text-sm mt-1">เพิ่มภาพได้ที่แผงแอดมินด้านล่าง</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- File Download Section -->
+   <section class="max-w-6xl mx-auto px-4 pb-6">
+    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden">
+     <div class="p-4 border-b border-gray-100">
+      <h3 class="text-lg font-semibold text-gray-800">📂 เอกสารประกอบการเรียน</h3>
+     </div>
+     <div class="p-6">
+       <div id="file-list-container" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+         <div id="file-empty-state" class="col-span-full text-center py-8 text-gray-400">
+           <p>ยังไม่มีเอกสารในรายวิชานี้</p>
+         </div>
+       </div>
+     </div>
+    </div>
+   </section><!-- Admin Panel -->
+   <div id="admin-wrapper" style="display:none">
+   <section class="max-w-6xl mx-auto px-4 pb-8">
+    <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xl overflow-hidden"><button onclick="toggleAdmin()" class="w-full p-4 flex justify-between items-center bg-gradient-to-r from-amber-500 to-orange-500 text-white"> <span class="font-semibold text-lg">🔧 แผงควบคุมแอดมิน</span>
+      <svg id="admin-arrow" class="w-6 h-6 transition-transform duration-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+      </svg></button>
+     <div id="admin-panel" class="hidden p-6 space-y-6"><!-- Add Image Form -->
+      <div class="flex justify-end mb-3">
+        <button onclick="logoutAdmin()" class="px-3 py-1 bg-red-500 text-white rounded text-sm hover:bg-red-600">ออกจากระบบ</button>
+      </div>
+      <div class="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-5">
+       <h4 class="font-semibold text-purple-800 mb-4">➕ เพิ่มรูปภาพใหม่</h4>
+       <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">URL รูปภาพ</label> <input type="text" id="image-url" placeholder="https://example.com/image.jpg" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">คำอธิบายภาพ</label> <input type="text" id="image-caption" placeholder="กิจกรรมการสอนในห้องเรียน" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none transition-all">
+        </div><button onclick="addImage()" id="add-btn" class="w-full py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50"> เพิ่มรูปภาพ </button>
+       </div>
+      </div><!-- Image Management -->
+      <div>
+       <h4 class="font-semibold text-gray-800 mb-4">📋 จัดการรูปภาพในรายวิชาปัจจุบัน</h4>
+       <div id="image-list" class="space-y-3"><!-- Images will be listed here -->
+       </div>
+      </div>
+      
+      <hr class="border-gray-200">
+      
+      <!-- Add File Form -->
+      <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-5">
+       <h4 class="font-semibold text-blue-800 mb-4">📄 เพิ่มเอกสารใหม่</h4>
+       <div class="space-y-4">
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">ชื่อเอกสาร</label> <input type="text" id="file-name" placeholder="เช่น มคอ.3" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all">
+        </div>
+        <div><label class="block text-sm font-medium text-gray-700 mb-1">URL เอกสาร</label> <input type="text" id="file-url" placeholder="https://example.com/file.pdf" class="w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 outline-none transition-all">
+        </div><button onclick="addFile()" id="add-file-btn" class="w-full py-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white rounded-lg font-medium hover:opacity-90 transition-opacity disabled:opacity-50"> เพิ่มเอกสาร </button>
+       </div>
+      </div>
+      <!-- File Management -->
+      <div>
+       <h4 class="font-semibold text-gray-800 mb-4">📋 จัดการเอกสารในรายวิชาปัจจุบัน</h4>
+       <div id="admin-file-list" class="space-y-3">
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   </div>
+
+   <div class="max-w-6xl mx-auto px-4 text-center mt-4">
+     <a id="admin-login-link" href="/admin-login.html" class="inline-block px-4 py-2 bg-white/90 rounded-lg text-sm text-purple-700 hover:underline">🔐 เข้าสู่ระบบผู้ดูแล</a>
+  </div>
+   <footer class="bg-white/10 backdrop-blur-sm mt-8">
+    <div class="max-w-6xl mx-auto px-4 py-8">
+     <div class="flex flex-col md:flex-row gap-8 text-white"><!-- University Info -->
+      <div>
+       <h3 class="text-lg font-semibold mb-3 flex items-center gap-2"><span>🏛️</span> <span>มหาวิทยาลัยราชภัฏร้อยเอ็ด</span></h3>
+       <p class="text-white/90 text-sm leading-relaxed mb-2">113 หมู่ที่ 12 ถนนร้อยเอ็ด-โพนทอง<br>
+         ตำบลเกาะแก้ว อำเภอเสลภูมิ<br>
+         จังหวัดร้อยเอ็ด 45120</p><a href="https://www.reru.ac.th" target="_blank" rel="noopener noreferrer" class="text-yellow-300 hover:text-yellow-200 text-sm inline-flex items-center gap-1 transition-colors"> 🌐 www.reru.ac.th 
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg></a>
+      </div><!-- Faculty Info -->
+      <div>
+       <h3 class="text-lg font-semibold mb-3 flex items-center gap-2"><span>🎓</span> <span>คณะครุศาสตร์และการพัฒนามนุษย์</span></h3>
+       <p class="text-white/90 text-sm leading-relaxed mb-2">Faculty of Education and Human Development<br>
+         มหาวิทยาลัยราชภัฏร้อยเอ็ด</p><a href="https://eduhd.reru.ac.th/" target="_blank" rel="noopener noreferrer" class="text-yellow-300 hover:text-yellow-200 text-sm inline-flex items-center gap-1 transition-colors"> 🌐 https://eduhd.reru.ac.th/
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg></a>
+        
+      </div><!-- Computer Education Info -->
+      <div>
+       <h3 class="text-lg font-semibold mb-3 flex items-center gap-2"><span>💻</span> <span>สาขาวิชาคอมพิวเตอร์ศึกษา</span></h3>
+       <p class="text-white/90 text-sm leading-relaxed mb-2">Computer Education<br>
+         มหาวิทยาลัยราชภัฏร้อยเอ็ด</p><a href="https://www.facebook.com/profile.php?id=100063881389846" target="_blank" rel="noopener noreferrer" class="text-yellow-300 hover:text-yellow-200 text-sm inline-flex items-center gap-1 transition-colors"> 🌐 Facebook สาขาวิชา 
+        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg></a>
+      </div><!-- Contact Info -->
+      <div>
+       <h3 class="text-lg font-semibold mb-3 flex items-center gap-2"><span>📞</span> <span>ข้อมูลติดต่อ</span></h3>
+       <ul class="text-white/90 text-sm space-y-2">
+        <li class="flex items-center gap-2"><span>👤</span> นายระพีพัฒน์ แดนดงเมือง</li>
+        <li class="flex items-center gap-2"><span>📘</span> Facebook: ระพีพัฒน์ แดนดงเมือง</li>
+        <li class="flex items-center gap-2"><span>📱</span> 096-638-8335</li>
+       </ul>
+      </div>
+     </div>
+     <div class="mt-6 pt-6 border-t border-white/20 text-center text-white/70 text-sm">
+      <p>© 2026 บันทึกการฝึกประสบการณ์สอน | มหาวิทยาลัยราชภัฏร้อยเอ็ด</p>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      site_title: 'บันทึกการฝึกประสบการณ์สอน',
+      tea2201_title: 'การฝึกประสบการณ์วิชาชีพครู 1',
+      tea3201_title: 'การฝึกประสบการณ์วิชาชีพครู 2',
+      background_color: '#667eea',
+      primary_color: '#7c3aed',
+      text_color: '#1f2937',
+      accent_color: '#f59e0b',
+      surface_color: '#ffffff'
+    };
+
+    let currentCourse = 'TEA2201';
+    let allData = [];
+    let isLoading = false;
+
+    // Element SDK initialization
+    const elementHandler = {
+      defaultConfig,
+      onConfigChange: async (config) => {
+        const cfg = { ...defaultConfig, ...config };
+        
+        // Update title
+        document.getElementById('main-title').textContent = cfg.site_title;
+        document.title = cfg.site_title;
+        
+        // Update course titles based on current course
+        if (currentCourse === 'TEA2201') {
+          document.getElementById('course-title').textContent = cfg.tea2201_title;
+        } else {
+          document.getElementById('course-title').textContent = cfg.tea3201_title;
+        }
+        
+        // Apply colors
+        document.getElementById('app').style.background = `linear-gradient(135deg, ${cfg.background_color} 0%, ${cfg.primary_color} 100%)`;
+        
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          if (btn.id === `tab-${currentCourse}`) {
+            btn.style.background = `linear-gradient(to right, ${cfg.primary_color}, ${cfg.background_color})`;
+          }
+        });
+      },
+      mapToCapabilities: (config) => {
+        const cfg = { ...defaultConfig, ...config };
+        return {
+          recolorables: [
+            {
+              get: () => cfg.background_color,
+              set: (v) => window.elementSdk.setConfig({ background_color: v })
+            },
+            {
+              get: () => cfg.primary_color,
+              set: (v) => window.elementSdk.setConfig({ primary_color: v })
+            },
+            {
+              get: () => cfg.text_color,
+              set: (v) => window.elementSdk.setConfig({ text_color: v })
+            },
+            {
+              get: () => cfg.accent_color,
+              set: (v) => window.elementSdk.setConfig({ accent_color: v })
+            },
+            {
+              get: () => cfg.surface_color,
+              set: (v) => window.elementSdk.setConfig({ surface_color: v })
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => cfg.font_family || 'Kanit',
+            set: (v) => window.elementSdk.setConfig({ font_family: v })
+          },
+          fontSizeable: {
+            get: () => cfg.font_size || 16,
+            set: (v) => window.elementSdk.setConfig({ font_size: v })
+          }
+        };
+      },
+      mapToEditPanelValues: (config) => {
+        const cfg = { ...defaultConfig, ...config };
+        return new Map([
+          ['site_title', cfg.site_title],
+          ['tea2201_title', cfg.tea2201_title],
+          ['tea3201_title', cfg.tea3201_title]
+        ]);
+      }
+    };
+
+    // Data SDK handler
+    const dataHandler = {
+      onDataChanged: (data) => {
+        allData = data;
+        renderImages();
+        renderImageList();
+        renderFiles();
+        renderAdminFileList();
+      }
+    };
+
+    // --- ส่วนการตั้งค่า Firebase (Online 100%) ---
+    // 1. ไปที่ firebase.google.com สร้างโปรเจคใหม่
+    // 2. สร้าง Firestore Database (เลือก Start in test mode เพื่อทดสอบ)
+    // 3. ไปที่ Project Settings > General เลื่อนลงมาที่ Your apps > SDK setup and configuration
+    // 4. เลือก Config และก๊อปปี้ค่ามาใส่แทนที่ด้านล่างนี้
+    const firebaseConfig = {
+      apiKey: "AIzaSyBMo3KKVc3zWhYswUTlBeIB1nLFcrIijbo",
+      authDomain: "tea2201-ce4c8.firebaseapp.com",
+      projectId: "tea2201-ce4c8",
+      storageBucket: "tea2201-ce4c8.firebasestorage.app",
+      messagingSenderId: "643903829904",
+      appId: "1:643903829904:web:ecf32603053bee596da515",
+      measurementId: "G-F8HCQ6Z0EY"
+    };
+
+    function setupFirebaseSdk() {
+      try {
+        if (firebaseConfig.apiKey === "ใส่_API_KEY_ที่นี่") throw new Error("ยังไม่ได้ตั้งค่า Firebase");
+        
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const collectionRef = db.collection('tea_course_data');
+
+        window.dataSdk = {
+          init: async (handler) => {
+            // Real-time listener: ข้อมูลจะอัปเดตทันทีเมื่อเครื่องอื่นมีการแก้ไข
+            collectionRef.onSnapshot((snapshot) => {
+              const data = snapshot.docs.map(doc => ({ ...doc.data(), __backendId: doc.id }));
+              handler.onDataChanged(data);
+            });
+            return { isOk: true };
+          },
+          create: async (item) => {
+            await collectionRef.add(item);
+            return { isOk: true };
+          },
+          update: async (item) => {
+            const { __backendId, ...data } = item;
+            if (__backendId) await collectionRef.doc(__backendId).update(data);
+            return { isOk: true };
+          },
+          delete: async (item) => {
+            if (item.__backendId) await collectionRef.doc(item.__backendId).delete();
+            return { isOk: true };
+          }
+        };
+        console.log('เชื่อมต่อ Firebase สำเร็จ (Online Mode)');
+      } catch (e) {
+        console.warn('ไม่สามารถเชื่อมต่อ Firebase ได้, ใช้ LocalStorage แทน:', e.message);
+        setupLocalStorageSdk();
+      }
+    }
+
+    // ระบบสำรอง (กรณีไม่ได้ต่อเน็ต หรือยังไม่ตั้งค่า Firebase)
+    function setupLocalStorageSdk() {
+      const STORAGE_KEY = 'tea_course_data_local';
+      window.dataSdk = {
+        init: async (handler) => {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          setTimeout(() => handler.onDataChanged(data), 0);
+          return { isOk: true };
+        },
+        create: async (item) => {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          data.push({ ...item, __backendId: 'loc_' + Date.now() });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          dataHandler.onDataChanged(data);
+          return { isOk: true };
+        },
+        update: async (item) => {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          const idx = data.findIndex(i => i.__backendId === item.__backendId);
+          if (idx !== -1) { data[idx] = item; localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); dataHandler.onDataChanged(data); }
+          return { isOk: true };
+        },
+        delete: async (item) => {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+          const newData = data.filter(i => i.__backendId !== item.__backendId);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+          dataHandler.onDataChanged(newData);
+          return { isOk: true };
+        }
+      };
+    }
+
+    // Initialize SDKs
+    async function initApp() {
+      if (window.elementSdk) {
+        await window.elementSdk.init(elementHandler);
+      }
+      
+      // ถ้าไม่มี dataSdk (เช่นบน GitHub Pages) ให้ลองเชื่อมต่อ Firebase
+      if (!window.dataSdk) {
+        setupFirebaseSdk();
+      }
+
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to init Data SDK');
+        }
+      }
+    }
+
+    initApp();
+
+    // Show/hide admin UI depending on local login flag
+    function updateAdminUI() {
+      const wrapper = document.getElementById('admin-wrapper');
+      const loginLink = document.getElementById('admin-login-link');
+      try {
+        const isAdmin = localStorage.getItem('rppx_admin') === '1';
+        if (wrapper) wrapper.style.display = isAdmin ? '' : 'none';
+        if (loginLink) loginLink.style.display = isAdmin ? 'none' : '';
+      } catch (e) {
+        if (wrapper) wrapper.style.display = 'none';
+      }
+    }
+
+    updateAdminUI();
+
+    // Course switching
+    function switchCourse(course) {
+      currentCourse = course;
+      
+      // Update tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.id === `tab-${course}`) {
+          btn.className = 'tab-btn px-4 md:px-8 py-3 rounded-full font-medium transition-all duration-300 bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg';
+        } else {
+          btn.className = 'tab-btn px-4 md:px-8 py-3 rounded-full font-medium transition-all duration-300 bg-white text-gray-600 hover:bg-gray-100';
+        }
+      });
+      
+      // Update course info
+      document.getElementById('course-code').textContent = course;
+      
+      const config = window.elementSdk?.config || defaultConfig;
+      if (course === 'TEA2201') {
+        document.getElementById('course-title').textContent = config.tea2201_title || defaultConfig.tea2201_title;
+      } else {
+        document.getElementById('course-title').textContent = config.tea3201_title || defaultConfig.tea3201_title;
+      }
+      
+      // Re-render images for the selected course
+      renderImages();
+      renderImageList();
+      renderFiles();
+      renderAdminFileList();
+    }
+
+    // Render images in slider
+    function renderImages() {
+      const container = document.getElementById('slider-container');
+      // Filter only images (items without type or type='image')
+      const courseImages = allData.filter(img => img.course === currentCourse && (img.type === 'image' || (!img.type && img.image_url && !img.caption?.startsWith('FILE:')))).sort((a, b) => a.order - b.order);
+      
+      // Clear previous images except empty state
+      const existingCards = container.querySelectorAll('.image-card');
+      existingCards.forEach(card => card.remove());
+      
+      const emptyState = document.getElementById('empty-state');
+      
+      if (courseImages.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        
+        courseImages.forEach((img, index) => {
+          const card = document.createElement('div');
+          card.className = 'image-card flex-shrink-0 w-72 md:w-80 card-hover fade-in';
+          card.style.animationDelay = `${index * 0.1}s`;
+          card.innerHTML = `
+            <div class="bg-white rounded-xl overflow-hidden shadow-lg">
+              <div class="h-48 bg-gradient-to-br from-purple-100 to-indigo-100 flex items-center justify-center overflow-hidden">
+                <img src="${img.image_url}" alt="${img.caption}" class="w-full h-full object-cover"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="hidden flex-col items-center justify-center text-gray-400 absolute inset-0">
+                  <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                  </svg>
+                  <span class="text-sm mt-2">ไม่สามารถโหลดภาพได้</span>
+                </div>
+              </div>
+              <div class="p-4">
+                <p class="text-gray-700 font-medium">${img.caption || 'ไม่มีคำอธิบาย'}</p>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+    }
+
+    // Render image list in admin panel
+    function renderImageList() {
+      const listContainer = document.getElementById('image-list');
+      const courseImages = allData.filter(img => img.course === currentCourse && (img.type === 'image' || (!img.type && img.image_url && !img.caption?.startsWith('FILE:')))).sort((a, b) => a.order - b.order);
+      
+      if (courseImages.length === 0) {
+        listContainer.innerHTML = '<p class="text-gray-400 text-center py-4">ยังไม่มีรูปภาพในรายวิชานี้</p>';
+        return;
+      }
+      
+      listContainer.innerHTML = courseImages.map((img, index) => `
+        <div class="flex items-center gap-3 bg-gray-50 rounded-lg p-3" data-id="${img.__backendId}">
+          <div class="w-16 h-16 rounded-lg overflow-hidden bg-purple-100 flex-shrink-0">
+            <img src="${img.image_url}" alt="" class="w-full h-full object-cover"
+                 onerror="this.style.display='none';">
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-gray-800 truncate">${img.caption || 'ไม่มีคำอธิบาย'}</p>
+            <p class="text-xs text-gray-400 truncate">${img.image_url}</p>
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            ${index > 0 ? `<button onclick="moveImage('${img.__backendId}', -1)" class="p-2 text-gray-500 hover:text-purple-600 transition-colors">⬆️</button>` : '<span class="w-9"></span>'}
+            ${index < courseImages.length - 1 ? `<button onclick="moveImage('${img.__backendId}', 1)" class="p-2 text-gray-500 hover:text-purple-600 transition-colors">⬇️</button>` : '<span class="w-9"></span>'}
+            <button onclick="confirmDelete('${img.__backendId}')" class="p-2 text-red-400 hover:text-red-600 transition-colors delete-btn">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Helper to get file icon based on extension
+    function getFileIconHtml(fileName, fileUrl) {
+      const ext = (fileName?.split('.').pop() || fileUrl?.split('.').pop() || '').toLowerCase();
+      
+      // PDF - Red
+      if (ext === 'pdf') {
+        return `
+          <div class="p-2 bg-red-50 rounded-lg text-red-500 shadow-sm group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 10h6m-6 4h6m-6 4h6"></path></svg>
+          </div>`;
+      }
+      // Word - Blue
+      if (['doc', 'docx'].includes(ext)) {
+        return `
+          <div class="p-2 bg-blue-50 rounded-lg text-blue-600 shadow-sm group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>`;
+      }
+      // Excel - Green
+      if (['xls', 'xlsx', 'csv'].includes(ext)) {
+        return `
+          <div class="p-2 bg-green-50 rounded-lg text-green-600 shadow-sm group-hover:scale-110 transition-transform">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+          </div>`;
+      }
+      
+      // Default - Gray/Blue
+      return `
+        <div class="p-2 bg-white rounded-lg text-blue-500 shadow-sm group-hover:scale-110 transition-transform">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+        </div>`;
+    }
+
+    // Render files in main view
+    function renderFiles() {
+      const container = document.getElementById('file-list-container');
+      const emptyState = document.getElementById('file-empty-state');
+      const courseFiles = allData.filter(item => item.course === currentCourse && (item.type === 'file' || (!item.type && (item.file_url || item.caption?.startsWith('FILE:'))))).sort((a, b) => a.order - b.order);
+
+      // Clear existing files (keep empty state)
+      const existingFiles = container.querySelectorAll('.file-item');
+      existingFiles.forEach(el => el.remove());
+
+      if (courseFiles.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        courseFiles.forEach(file => {
+          const displayName = file.file_name || (file.caption ? file.caption.replace(/^FILE:/, '') : 'เอกสาร');
+          const displayUrl = file.file_url || file.image_url;
+          const el = document.createElement('a');
+          el.href = displayUrl;
+          el.target = '_blank';
+          el.className = 'file-item block p-4 bg-gray-50 rounded-xl hover:bg-blue-50 border border-gray-100 hover:border-blue-200 transition-all group';
+          el.innerHTML = `
+            <div class="flex items-center gap-3">
+              ${getFileIconHtml(displayName, displayUrl)}
+              <div class="flex-1">
+                <h4 class="font-medium text-gray-800 group-hover:text-blue-700">${displayName}</h4>
+                <p class="text-xs text-gray-500">คลิกเพื่อดาวน์โหลด</p>
+              </div>
+              <svg class="w-5 h-5 text-gray-300 group-hover:text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            </div>
+          `;
+          container.appendChild(el);
+        });
+      }
+    }
+
+    // Render file list in admin panel
+    function renderAdminFileList() {
+      const listContainer = document.getElementById('admin-file-list');
+      const courseFiles = allData.filter(item => item.course === currentCourse && (item.type === 'file' || (!item.type && (item.file_url || item.caption?.startsWith('FILE:'))))).sort((a, b) => a.order - b.order);
+
+      if (courseFiles.length === 0) {
+        listContainer.innerHTML = '<p class="text-gray-400 text-center py-4">ยังไม่มีเอกสารในรายวิชานี้</p>';
+        return;
+      }
+
+      listContainer.innerHTML = courseFiles.map((file, index) => {
+        const displayName = file.file_name || (file.caption ? file.caption.replace(/^FILE:/, '') : 'เอกสาร');
+        const displayUrl = file.file_url || file.image_url;
+        return `
+        <div class="flex items-center gap-3 bg-gray-50 rounded-lg p-3" data-id="${file.__backendId}">
+          ${getFileIconHtml(displayName, displayUrl)}
+          <div class="flex-1 min-w-0">
+            <p class="font-medium text-gray-800 truncate">${displayName}</p>
+            <p class="text-xs text-gray-400 truncate">${displayUrl}</p>
+          </div>
+          <div class="flex gap-2 flex-shrink-0">
+            <button onclick="confirmDeleteFile('${file.__backendId}')" class="p-2 text-red-400 hover:text-red-600 transition-colors delete-btn">🗑️</button>
+          </div>
+        </div>
+      `}).join('');
+    }
+
+    // Add image
+    async function addImage() {
+      const urlInput = document.getElementById('image-url');
+      const captionInput = document.getElementById('image-caption');
+      const addBtn = document.getElementById('add-btn');
+      
+      const imageUrl = urlInput.value.trim();
+      const caption = captionInput.value.trim();
+      
+      if (!imageUrl) {
+        showToast('กรุณาใส่ URL รูปภาพ', 'error');
+        return;
+      }
+      
+      if (!imageUrl.startsWith('https://')) {
+        showToast('URL ต้องเริ่มต้นด้วย https://', 'error');
+        return;
+      }
+      
+      const courseImages = allData.filter(img => img.course === currentCourse && (img.type === 'image' || (!img.type && img.image_url && !img.caption?.startsWith('FILE:'))));
+      if (courseImages.length >= 999) {
+        showToast('ถึงจำนวนสูงสุดแล้ว (999 รูป)', 'error');
+        return;
+      }
+      
+      addBtn.disabled = true;
+      addBtn.textContent = 'กำลังเพิ่ม...';
+      
+      const maxOrder = courseImages.reduce((max, img) => Math.max(max, img.order || 0), 0);
+      
+      const result = await window.dataSdk.create({
+        course: currentCourse,
+        type: 'image',
+        image_url: imageUrl,
+        caption: caption,
+        order: maxOrder + 1,
+        created_at: new Date().toISOString()
+      });
+      
+      addBtn.disabled = false;
+      addBtn.textContent = 'เพิ่มรูปภาพ';
+      
+      if (result.isOk) {
+        urlInput.value = '';
+        captionInput.value = '';
+        showToast('เพิ่มรูปภาพสำเร็จ', 'success');
+      } else {
+        showToast('เกิดข้อผิดพลาด กรุณาลองใหม่', 'error');
+      }
+    }
+
+    // Add file
+    async function addFile() {
+      const nameInput = document.getElementById('file-name');
+      const urlInput = document.getElementById('file-url');
+      const addBtn = document.getElementById('add-file-btn');
+
+      const fileName = nameInput.value.trim();
+      const fileUrl = urlInput.value.trim();
+
+      if (!fileName || !fileUrl) {
+        showToast('กรุณากรอกข้อมูลให้ครบ', 'error');
+        return;
+      }
+
+      addBtn.disabled = true;
+      addBtn.textContent = 'กำลังเพิ่ม...';
+
+      const courseFiles = allData.filter(item => item.course === currentCourse && (item.type === 'file' || (!item.type && (item.file_url || item.caption?.startsWith('FILE:')))));
+      const maxOrder = courseFiles.reduce((max, item) => Math.max(max, item.order || 0), 0);
+
+      const result = await window.dataSdk.create({
+        course: currentCourse,
+        type: 'file',
+        file_name: fileName,
+        file_url: fileUrl,
+        image_url: fileUrl, // Fallback: store url in image_url
+        caption: 'FILE:' + fileName, // Fallback: store name in caption with marker
+        order: maxOrder + 1,
+        created_at: new Date().toISOString()
+      });
+
+      addBtn.disabled = false;
+      addBtn.textContent = 'เพิ่มเอกสาร';
+
+      if (result.isOk) {
+        nameInput.value = '';
+        urlInput.value = '';
+        showToast('เพิ่มเอกสารสำเร็จ', 'success');
+      } else {
+        showToast('เกิดข้อผิดพลาด', 'error');
+      }
+    }
+
+    // Move image order
+    async function moveImage(id, direction) {
+      const courseImages = allData.filter(img => img.course === currentCourse && (img.type === 'image' || (!img.type && img.image_url && !img.caption?.startsWith('FILE:')))).sort((a, b) => a.order - b.order);
+      const currentIndex = courseImages.findIndex(img => img.__backendId === id);
+      
+      if (currentIndex === -1) return;
+      if (direction === -1 && currentIndex === 0) return;
+      if (direction === 1 && currentIndex === courseImages.length - 1) return;
+      
+      const swapIndex = currentIndex + direction;
+      const currentImg = courseImages[currentIndex];
+      const swapImg = courseImages[swapIndex];
+      
+      const tempOrder = currentImg.order;
+      
+      await window.dataSdk.update({ ...currentImg, order: swapImg.order });
+      await window.dataSdk.update({ ...swapImg, order: tempOrder });
+    }
+
+    // Confirm delete with inline UI
+    function confirmDelete(id) {
+      const container = document.querySelector(`[data-id="${id}"]`);
+      const deleteBtn = container.querySelector('.delete-btn');
+      
+      deleteBtn.outerHTML = `
+        <div class="flex gap-1">
+          <button onclick="deleteImage('${id}')" class="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">ลบ</button>
+          <button onclick="renderImageList()" class="px-2 py-1 bg-gray-300 text-gray-700 text-xs rounded hover:bg-gray-400">ยกเลิก</button>
+        </div>
+      `;
+    }
+
+    // Confirm delete file
+    function confirmDeleteFile(id) {
+      const container = document.querySelector(`[data-id="${id}"]`);
+      const deleteBtn = container.querySelector('.delete-btn');
+      
+      deleteBtn.outerHTML = `
+        <div class="flex gap-1">
+          <button onclick="deleteItem('${id}')" class="px-2 py-1 bg-red-500 text-white text-xs rounded hover:bg-red-600">ลบ</button>
+          <button onclick="renderAdminFileList()" class="px-2 py-1 bg-gray-300 text-gray-700 text-xs rounded hover:bg-gray-400">ยกเลิก</button>
+        </div>
+      `;
+    }
+
+    async function deleteItem(id) {
+      const item = allData.find(i => i.__backendId === id);
+      if (!item) return;
+      
+      const result = await window.dataSdk.delete(item);
+      
+      if (result.isOk) {
+        showToast('ลบข้อมูลสำเร็จ', 'success');
+      } else {
+        showToast('เกิดข้อผิดพลาด', 'error');
+      }
+    }
+
+    // Delete image
+    async function deleteImage(id) {
+      const img = allData.find(i => i.__backendId === id);
+      if (!img) return;
+      
+      const result = await window.dataSdk.delete(img);
+      
+      if (result.isOk) {
+        showToast('ลบรูปภาพสำเร็จ', 'success');
+      } else {
+        showToast('เกิดข้อผิดพลาด', 'error');
+      }
+    }
+
+    // Slider controls
+    function slideLeft() {
+      const container = document.getElementById('slider-container');
+      container.scrollBy({ left: -300, behavior: 'smooth' });
+    }
+
+    function slideRight() {
+      const container = document.getElementById('slider-container');
+      container.scrollBy({ left: 300, behavior: 'smooth' });
+    }
+
+    // Toggle admin panel
+    function toggleAdmin() {
+      const panel = document.getElementById('admin-panel');
+      const arrow = document.getElementById('admin-arrow');
+      
+      if (panel.classList.contains('hidden')) {
+        panel.classList.remove('hidden');
+        arrow.style.transform = 'rotate(180deg)';
+      } else {
+        panel.classList.add('hidden');
+        arrow.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Logout admin (clear local flag and update UI)
+    function logoutAdmin() {
+      try { localStorage.removeItem('rppx_admin'); } catch (e) {}
+      updateAdminUI();
+      showToast('ออกจากระบบแล้ว', 'success');
+      // close admin panel if open
+      const panel = document.getElementById('admin-panel');
+      const arrow = document.getElementById('admin-arrow');
+      if (panel && !panel.classList.contains('hidden')) {
+        panel.classList.add('hidden');
+        if (arrow) arrow.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    // Toast notification
+    function showToast(message, type) {
+      const existing = document.querySelector('.toast-notification');
+      if (existing) existing.remove();
+      
+      const toast = document.createElement('div');
+      toast.className = `toast-notification fixed bottom-4 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full text-white font-medium shadow-lg z-50 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bcda2ccc348d02b',t:'MTc2ODIzMTIwNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

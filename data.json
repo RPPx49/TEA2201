@@ -1,0 +1,37 @@
+{
+  "images": [
+    {
+      "id": "7ea8dd5e-6f03-4ca7-8380-657c04f225d4",
+      "course": "TEA2201",
+      "image_url": "",
+      "caption": "",
+      "order": 1,
+      "created_at": "2026-01-12T16:56:07.973Z"
+    },
+    {
+      "id": "a18c9880-d1f5-4c2f-9711-58bc72c683c7",
+      "course": "TEA2201",
+      "image_url": "",
+      "caption": "",
+      "order": 1,
+      "created_at": "2026-01-12T16:56:42.613Z"
+    },
+    {
+      "id": "a2405c63-abe2-4ac6-a840-63ef35b56278",
+      "course": "TEA2201",
+      "image_url": "",
+      "caption": "",
+      "order": 1,
+      "created_at": "2026-01-12T16:56:48.237Z"
+    },
+    {
+      "id": "8d8be3b2-52c5-4510-a2de-ce73885761c2",
+      "course": "TEA2201",
+      "image_url": "https://cdn.discordapp.com/attachments/1441707634980950108/1460316130106413156/1.1_-_.pdf?ex=696678e0&is=69652760&hm=362ce042b2bb4440de6274fb8756a695f01d10e66aa1ef7363318aa302d5204d&",
+      "caption": "FILE:ds",
+      "order": 1,
+      "created_at": "2026-01-12T17:22:45.757Z"
+    }
+  ],
+  "config": {}
+}
